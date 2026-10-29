@@ -5,7 +5,6 @@ __pycache__/
 *.py[cod]
 
 # Downloaded and generated data
-data/raw/
 data/interim/
 data/processed/
 results/
@@ -15,9 +14,6 @@ results/
 .env.*
 !.env.example
 .DS_Store
-
-# Course tracker (kept local only)
-BMEN642_Project_Tracker_reconciled.xlsx
 
 # Course tracker and pre-migration manifest (local only)
 BMEN642_Project_Tracker_reconciled.xlsx
