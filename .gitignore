@@ -1,0 +1,24 @@
+# Python environment and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Downloaded and generated data
+data/raw/
+data/interim/
+data/processed/
+results/
+
+# Local settings and macOS files
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Course tracker (kept local only)
+BMEN642_Project_Tracker_reconciled.xlsx
+
+# Course tracker and pre-migration manifest (local only)
+BMEN642_Project_Tracker_reconciled.xlsx
+provenance/downloads_v0_absolute.csv
