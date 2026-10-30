@@ -3,6 +3,7 @@
 venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Downloaded and generated data
 data/interim/
@@ -18,3 +19,9 @@ results/
 # Course tracker and pre-migration manifest (local only)
 BMEN642_Project_Tracker_reconciled.xlsx
 provenance/downloads_v0_absolute.csv
+
+# Local tool configuration (not part of the project)
+CLAUDE.md
+.claude/
+AGENTS.md
+.codex/
