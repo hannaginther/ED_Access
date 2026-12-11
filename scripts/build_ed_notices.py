@@ -56,11 +56,10 @@ def parse_date(text):
     "June 27 2024" -> "2024-06-27"   (no comma: 27 notices write it this way)
     "TBD"          -> ""
     """
-    # TODO A
-    # Step 1. Write a for loop over DATE_FORMATS. Call the loop variable fmt.
     for fmt in DATE_FORMATS:
         try:
             parsed = datetime.strptime(text, fmt)
+            return parsed.date().isoformat()
         except ValueError:
             continue
     return ""
@@ -71,13 +70,11 @@ def read_any_field(section, labels):
 
     read_any_field(section, ["Bed or Space Reduction", "Number of Closures"])
     """
-    # TODO B
     for label in labels:
         value = read_field(section, label)
         if value != "":
             return value
-        else:
-            return ""
+    return ""
 
 
 def read_pct(section):
@@ -85,7 +82,6 @@ def read_pct(section):
 
     "0%" -> 0    "89%" -> 89    "N / A" -> ""    (field missing) -> ""
     """
-    # TODO C
     pct_labels = ["Percentage of Beds or Spaces in Operation",
                   "Percentage of Beds in Operation"]
     pct_operating = read_any_field(section, pct_labels)
@@ -99,15 +95,14 @@ def read_pct(section):
 
 def has_times(reduction_text):
     """True if the reduction text gives any clock time ("1700", "8 am", "9:00pm")."""
-    # TODO D
     text = reduction_text.lower()
     pattern_a = r"\d{4}"
     pattern_b = r"\d\s?(:\d\d)?\s?[ap]\.?m\.?\b"
 
-    if re.search(pattern_a) or re.search(pattern_b):
-        return
+    if re.search(pattern_a, text) or re.search(pattern_b, text):
+        return True
     else:
-        return ""
+        return False
 
 
 def make_notice_id(town, facility, section_text):
@@ -153,100 +148,84 @@ def end_status(last_seen, anticipated_end, final_snapshot):
 
 def load_sections():
     """One row per ED section per snapshot (about 4,786 rows)."""
-    notices_df = pd.read_csv("NOTICES_CSV", dtype=str, keep_default_na=False)
+    notices_df = pd.read_csv(NOTICES_CSV, dtype=str, keep_default_na=False)
 
-    for row in notices_df.tuples():
-        label = row.snapshot_date, row.town, row.facility_name, row.section_text.strip()
-        pd.DataFrame({"snapshot"})
+    section_rows = []
 
-    # TODO G
-    # Steps:
-    # 1. Read NOTICES_CSV into a DataFrame, keeping every column as text.
-    # 2. Loop over its rows, and over the ED sections in each row's notice text.
-    # 3. For each section, collect a dict with: snapshot_date, town, facility_name,
-    #    section_text (stripped).
-    # 4. Return the collected dicts as a DataFrame.
-    #
-    # New concept: reading and looping a table with pandas.
-    #     fruit = pd.read_csv("fruit.csv", dtype=str, keep_default_na=False)
-    #     for row in fruit.itertuples():
-    #         print(row.name, row.price)     # columns become attributes
-    #     pd.DataFrame([{"name": "apple"}, {"name": "pear"}])   # list of dicts -> table
-    # dtype=str keeps everything as text. keep_default_na=False keeps empty cells
-    # as "" instead of NaN, so your functions always get a string.
-    #
-    # Check: 4,786 rows.
-    raise NotImplementedError
+    for row in notices_df.itertuples():
+        for ed_section in ed_blocks(row.notice_text_raw):
+            section_rows.append({
+                "snapshot_date": row.snapshot_date,
+                "town": row.town_raw,
+                "facility_name": row.facility_raw,
+                "section_text": ed_section.strip()
+            })
+    sections = pd.DataFrame(section_rows)
+    return sections
 
 
 def collapse_to_notices(sections):
     """One row per distinct notice, with first_seen, last_seen and n_snapshots."""
-    # TODO H
-    # Steps:
-    # 1. Group the rows so each distinct notice (town + facility + text) is one group.
-    # 2. For each group, get the earliest date, the latest date and the number of rows.
-    #
-    # New concept: groupby + agg. Rows with the same key become one row, and you
-    # name each new column and say how to summarise it:
-    #     sales = pd.DataFrame({"shop": ["A", "A", "B"], "day": ["01", "03", "02"]})
-    #     sales.groupby("shop", as_index=False).agg(
-    #         first_day=("day", "min"), n_sales=("day", "size"))
-    #     ->  shop first_day n_sales
-    #         A    01        2
-    #         B    02        1
-    # You can group by a list of columns too. as_index=False keeps them as
-    # normal columns. min/max work on YYYY-MM-DD text, since it sorts in date order.
-    #
-    # Check: about 1,060 rows.
-    raise NotImplementedError
+
+    sections_grouped = sections.groupby(["town", "facility_name", "section_text"], as_index=False).agg(
+        first_seen=("snapshot_date", "min"), last_seen=("snapshot_date", "max"), n_snapshots=("snapshot_date", "size"))
+    return sections_grouped
 
 
 def add_columns(notices, final_snapshot):
     """Add every column of the data dictionary. Returns the table."""
-    # TODO I
-    # Steps:
-    # 1. Add the columns that come straight from section_text: reason,
-    #    program_service (the first line), reduction, start_date_raw,
-    #    anticipated_end_raw, pct_in_operation, historical_avg_occupancy.
-    #    The data dictionary lists which label(s) each one uses.
-    # 2. Add the columns made from those: start_date, anticipated_end_date, has_times.
-    # 3. Add the columns that need several columns at once: notice_id, end_status.
-    # 4. Return the table.
-    #
-    # New concept: .apply runs a function on every cell of a column, and
-    # "lambda x: ..." is a one-line function you write in place.
-    #     fruit["name_upper"] = fruit["name"].apply(lambda x: x.upper())
-    # With axis=1 on the whole table, the lambda gets one ROW at a time, so it
-    # can use several columns:
-    #     fruit["label"] = fruit.apply(lambda r: r["name"] + " $" + r["price"], axis=1)
-    raise NotImplementedError
+    # columns read straight from the section text
+    notices["reason"] = notices["section_text"].apply(
+        lambda x: read_field(x, "Reason"))
+    notices["program_service"] = notices["section_text"].apply(
+        lambda x: x.splitlines()[0].strip())
+    notices["reduction"] = notices["section_text"].apply(
+        lambda x: read_any_field(x, ["Bed or Space Reduction", "Number of Closures"]))
+    notices["start_date_raw"] = notices["section_text"].apply(
+        lambda x: read_field(x, "Start Date"))
+    notices["anticipated_end_raw"] = notices["section_text"].apply(
+        lambda x: read_any_field(x, ["Anticipated End Date", "* Anticipated End Date"]))
+    notices["pct_in_operation"] = notices["section_text"].apply(read_pct)
+    notices["historical_avg_occupancy"] = notices["section_text"].apply(
+        lambda x: read_field(x, "Historical Average Occupancy"))
+
+    # columns made from the columns above
+    notices["start_date"] = notices["start_date_raw"].apply(parse_date)
+    notices["anticipated_end_date"] = notices["anticipated_end_raw"].apply(
+        parse_date)
+    notices["has_times"] = notices["reduction"].apply(has_times)
+
+    # columns that need several columns of the same row (axis=1 gives one row at a time)
+    notices["notice_id"] = notices.apply(
+        lambda r: make_notice_id(r["town"], r["facility_name"], r["section_text"]), axis=1)
+    notices["end_status"] = notices.apply(
+        lambda r: end_status(r["last_seen"], r["anticipated_end_date"], final_snapshot), axis=1)
+
+    return notices
 
 
 def write_and_report(notices):
     """Write the table and print a few checks."""
-    # TODO J
-    # Steps:
-    # 1. Keep only OUTPUT_COLUMNS, in that order.
-    # 2. Sort by facility_name, then first_seen.
-    # 3. Write to ED_NOTICES_CSV without the index column.
-    # 4. Print: number of notices, whether notice_id is unique (must be True),
-    #    how many start_date are blank, and the count of each end_status.
-    #
-    # Pandas tools you'll need (generic example):
-    #     fruit[["name", "price"]]                  keep and order columns
-    #     fruit.sort_values(["name", "price"])      sort
-    #     fruit.to_csv("out.csv", index=False)      write
-    #     fruit["name"].is_unique                   True if no repeats
-    #     (fruit["price"] == "").sum()              count blanks
-    #     fruit["name"].value_counts()              count of each value
-    raise NotImplementedError
+    notices = notices[OUTPUT_COLUMNS]
+    notices = notices.sort_values(["facility_name", "first_seen"])
+    notices.to_csv(ED_NOTICES_CSV, index=False)
+
+    print(f"ED notices written:     {len(notices)}")
+    print(f"notice_id all unique:   {notices['notice_id'].is_unique}")
+    print(f"unreadable start dates: {(notices['start_date'] == '').sum()}")
+    print()
+    print(notices["end_status"].value_counts().to_string())
 
 
 def main():
-    # TODO K
-    # Run G, H, I and J in order. I needs final_snapshot: the newest
-    # snapshot_date in SNAPSHOTS_CSV.
-    raise NotImplementedError
+    sections = load_sections()
+    notices = collapse_to_notices(sections)
+
+    snapshots = pd.read_csv(SNAPSHOTS_CSV, dtype=str)
+    final_snapshot = snapshots["snapshot_date"].max()
+
+    notices = add_columns(notices, final_snapshot)
+    write_and_report(notices)
 
 
 if __name__ == "__main__":
