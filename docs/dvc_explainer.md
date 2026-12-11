@@ -10,7 +10,7 @@ This document is the working record for the data-version-control choice in the p
 
 | Tracked by | What | Examples |
 |---|---|---|
-| Git | Code, manifests, link inventories, hand-curated files, DVC pointer files, documentation | `collect_ahs.py`, `provenance/downloads.csv`, `provenance/archive_links_*.csv`, `data/raw/ahs.dvc`, `requirements.txt` |
+| Git | Code, manifests, link inventories, hand-curated files, DVC pointer files, documentation | `scripts/collect_ahs.py`, `provenance/downloads_v2.csv`, `provenance/archive_links_*.csv`, `data/raw/ahs.dvc`, `requirements.txt` |
 | DVC | Raw source files (now); extracted and interpreted tables (planned) | `data/raw/ahs/index/`, `data/raw/ahs/snapshots/` |
 | Neither (local only) | Python environment, machine-specific DVC settings, course tracker | `.venv/`, `.dvc/config.local`, `.dvc/cache/` |
 
@@ -34,7 +34,7 @@ DVC writes its own ignore rules. For example, `data/raw/.gitignore` contains `/a
 
 There are two independent checks, at different levels:
 
-- **Per file (sha256), in `provenance/downloads.csv`.** The collector computes a sha256 hash of each page as it downloads it and records it alongside the source URL and retrieval time. On every later run, a saved file is accepted only if its current hash matches the recorded one.
+- **Per file (sha256), in `provenance/downloads_v2.csv` (`downloads.csv` holds the first, 2026-10-28 run).** The collector computes a sha256 hash of each page as it downloads it and records it alongside the source URL and retrieval time. On every later run, a saved file is accepted only if its current hash matches the recorded one.
 - **Whole folder (md5), in `data/raw/ahs.dvc`.** DVC hashes every file and combines the results into one directory hash. If any byte of any file changes, or a file is added or removed, the hash and `nfiles` no longer match.
 
 To check that the working copy matches the committed version:
@@ -71,10 +71,10 @@ Restore test on a clean clone: **not yet run.** Record the date and result here 
 When the collector saves new files (new snapshots, or a changed index page), the DVC-tracked folder changes and `dvc status` reports it as modified. That is expected: a new collection is a new data version.
 
 ```bash
-python collect_ahs.py
+python scripts/collect_ahs.py
 dvc add data/raw/ahs          # records the new directory hash in ahs.dvc
 dvc push                      # copies new files to the remote
-git add data/raw/ahs.dvc provenance/downloads.csv provenance/archive_links_*.csv
+git add data/raw/ahs.dvc provenance/downloads_v2.csv provenance/archive_links_*.csv
 git commit -m "Collect AHS snapshots through <date>"
 ```
 

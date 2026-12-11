@@ -1,0 +1,6 @@
+outs:
+- md5: 92429a9f106dc4b917db46ae57b36d91.dir
+  size: 2344361
+  nfiles: 4
+  hash: md5
+  path: facility

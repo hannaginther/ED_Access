@@ -1,8 +1,16 @@
 """Collect archived AHS service disruption pages.
 
-This version runs a three-page pilot: recent, middle, and earliest snapshots.
-It preserves original HTML, logs downloads and failures, retries temporary
-request failures, and skips saved snapshots whose hashes match the manifest.
+Fetches the AHS archive index, discovers every dated snapshot link, and
+downloads each snapshot that is not already saved and verified. Original HTML
+bytes are preserved unchanged under data/raw/ahs/. Every attempt, successful or
+failed, is appended to the download manifest with its retrieval time, HTTP
+status, server headers, project-relative path, and sha256 hash.
+
+The script does not interpret page content. Entry-level extraction is a
+separate step (scripts/extract_notices.py) that reads the saved files.
+
+Run from the project root:
+    python scripts/collect_ahs.py
 """
 
 from pathlib import Path
@@ -19,11 +27,24 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 
-# Paths are relative to this script. Place it in your ed-access project folder.
-PROJECT_DIR = Path(__file__).resolve().parent
+def find_project_root(start):
+    """Return the nearest parent folder containing both .git and .dvc."""
+    for folder in [start, *start.parents]:
+        if (folder / ".git").exists() and (folder / ".dvc").exists():
+            return folder
+    raise FileNotFoundError(
+        f"No project root (folder with .git and .dvc) above {start}"
+    )
+
+
+PROJECT_DIR = find_project_root(Path(__file__).resolve().parent)
 INDEX_DIR = PROJECT_DIR / "data" / "raw" / "ahs" / "index"
 SNAPSHOT_DIR = PROJECT_DIR / "data" / "raw" / "ahs" / "snapshots"
 PROVENANCE_DIR = PROJECT_DIR / "provenance"
+
+# downloads.csv (v1) is kept unchanged as the record of the 2026-10-28 run.
+# v2 adds server header columns, so it starts as a new file.
+MANIFEST_PATH = PROVENANCE_DIR / "downloads_v2.csv"
 
 ARCHIVE_URL = "https://www.albertahealthservices.ca/br/Page17634.aspx"
 
@@ -38,6 +59,10 @@ MANIFEST_FIELDS = [
     "bytes",
     "outcome",
     "error",
+    # Server headers, stored exactly as received; blank when not sent.
+    "header_date",
+    "header_last_modified",
+    "header_etag",
 ]
 
 
@@ -45,7 +70,7 @@ def create_session():
     """Configure the user-agent and retries before making any requests."""
     session = requests.Session()
     session.headers.update({
-        "User-Agent": "BMEN642-research-collector/0.1"
+        "User-Agent": "BMEN642-research-collector/0.2"
     })
 
     retry_policy = Retry(
@@ -62,6 +87,35 @@ def create_session():
     )
     session.mount("https://", HTTPAdapter(max_retries=retry_policy))
     return session
+
+
+def sha256_hex(data):
+    """Return the sha256 hex digest of a bytes object."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def relative_path(path):
+    """Return a project-relative POSIX path for storing in manifests."""
+    return path.relative_to(PROJECT_DIR).as_posix()
+
+
+def header_values(response):
+    """Return the recorded server headers, blank when the server omits one."""
+    return {
+        "header_date": response.headers.get("Date", ""),
+        "header_last_modified": response.headers.get("Last-Modified", ""),
+        "header_etag": response.headers.get("ETag", ""),
+    }
+
+
+def latest_saved_index():
+    """Return the most recently saved index file, or None on a first run.
+
+    Index names embed a UTC run_id (YYYYMMDDTHHMMSSffffffZ), so sorting the
+    names sorts them chronologically.
+    """
+    saved = sorted(INDEX_DIR.glob("archive_index_*.html"))
+    return saved[-1] if saved else None
 
 
 def discover_snapshots(index_html):
@@ -135,7 +189,7 @@ def download_snapshot(session, record, output_directory):
         raise ValueError("The server returned an empty HTML response.")
 
     retrieved_at = datetime.now(timezone.utc)
-    content_hash = hashlib.sha256(response.content).hexdigest()
+    content_hash = sha256_hex(response.content)
     filename = (
         f"{record['snapshot_date']}_"
         f"{record['page_id']}_"
@@ -154,6 +208,8 @@ def download_snapshot(session, record, output_directory):
                 f"{retrieval_id}.html"
             )
 
+    # Identical bytes already on disk are not rewritten, so the DVC-tracked
+    # folder only changes when AHS serves different content.
     if not output_path.exists():
         with output_path.open("xb") as file:
             file.write(response.content)
@@ -164,12 +220,32 @@ def download_snapshot(session, record, output_directory):
         "final_url": response.url,
         "retrieved_at_utc": retrieved_at.isoformat(),
         "http_status": response.status_code,
-        "local_path": output_path.relative_to(PROJECT_DIR).as_posix(),
+        "local_path": relative_path(output_path),
         "sha256": content_hash,
         "bytes": len(response.content),
         "outcome": "downloaded",
         "error": "",
+        **header_values(response),
     }
+
+
+def check_manifest_header(manifest_path):
+    """Stop if an existing manifest was written with different columns.
+
+    Appending rows under a header with different columns would misalign the
+    CSV, so a schema change needs a new manifest file instead.
+    """
+    if not manifest_path.exists() or manifest_path.stat().st_size == 0:
+        return
+
+    with manifest_path.open("r", newline="", encoding="utf-8") as file:
+        existing_fields = next(csv.reader(file), [])
+
+    if existing_fields != MANIFEST_FIELDS:
+        raise ValueError(
+            f"{relative_path(manifest_path)} has columns {existing_fields}, "
+            f"expected {MANIFEST_FIELDS}. Start a new manifest file."
+        )
 
 
 def append_manifest(metadata, manifest_path):
@@ -201,6 +277,7 @@ def log_failed_download(record, error, manifest_path):
     if response is not None:
         metadata["http_status"] = response.status_code
         metadata["final_url"] = response.url
+        metadata.update(header_values(response))
 
     append_manifest(metadata, manifest_path)
 
@@ -229,13 +306,35 @@ def is_verified_download(record, completed):
     if not saved_path.is_file():
         return False
 
-    current_hash = hashlib.sha256(saved_path.read_bytes()).hexdigest()
-    return current_hash == previous_download["sha256"]
+    return sha256_hex(saved_path.read_bytes()) == previous_download["sha256"]
+
+
+def save_index_if_changed(index_bytes, run_id):
+    """Save the index page and link inventory only when the index changed.
+
+    Returns True when a new index was saved, False when it matched the most
+    recent saved copy byte for byte.
+    """
+    previous_index = latest_saved_index()
+    if previous_index is not None:
+        if sha256_hex(previous_index.read_bytes()) == sha256_hex(index_bytes):
+            print(
+                "Index unchanged since "
+                f"{relative_path(previous_index)}; no new copy saved."
+            )
+            return False
+
+    index_path = INDEX_DIR / f"archive_index_{run_id}.html"
+    index_path.write_bytes(index_bytes)
+    print(f"Saved new index to: {relative_path(index_path)}")
+    return True
 
 
 def main():
     for directory in [INDEX_DIR, SNAPSHOT_DIR, PROVENANCE_DIR]:
         directory.mkdir(parents=True, exist_ok=True)
+
+    check_manifest_header(MANIFEST_PATH)
 
     with create_session() as session:
         # Retrieve the index on every run so new links can be discovered.
@@ -244,8 +343,6 @@ def main():
 
         retrieved_at = datetime.now(timezone.utc)
         run_id = retrieved_at.strftime("%Y%m%dT%H%M%S%fZ")
-        index_path = INDEX_DIR / f"archive_index_{run_id}.html"
-        index_path.write_bytes(response.content)
 
         snapshots = discover_snapshots(response.content)
         if not snapshots:
@@ -254,26 +351,19 @@ def main():
         snapshots.sort(
             key=lambda record: record["snapshot_date"], reverse=True)
         print(f"Found {len(snapshots)} unique snapshot links.")
-        for snapshot in snapshots[:5]:
-            print(snapshot)
 
         dates = [record["snapshot_date"] for record in snapshots]
         print(f"Earliest snapshot: {min(dates)}")
         print(f"Latest snapshot: {max(dates)}")
 
-        inventory_path = PROVENANCE_DIR / f"archive_links_{run_id}.csv"
-        write_link_inventory(snapshots, inventory_path)
-        print(f"Saved link inventory to: {inventory_path}")
+        # Downloads still run when the index is unchanged, so earlier failures
+        # are retried and every snapshot is re-verified against the manifest.
+        if save_index_if_changed(response.content, run_id):
+            inventory_path = PROVENANCE_DIR / f"archive_links_{run_id}.csv"
+            write_link_inventory(snapshots, inventory_path)
+            print(f"Saved link inventory to: {relative_path(inventory_path)}")
 
-        manifest_path = PROVENANCE_DIR / "downloads.csv"
-        completed = load_completed_downloads(manifest_path)
-
-        # Pilot only: recent, middle, and earliest snapshots.
-        pilot_records = [
-            snapshots[0],
-            snapshots[len(snapshots) // 2],
-            snapshots[-1],
-        ]
+        completed = load_completed_downloads(MANIFEST_PATH)
 
         downloaded = 0
         skipped = 0
@@ -281,7 +371,6 @@ def main():
 
         for record in snapshots:
             if is_verified_download(record, completed):
-                print(f"Already saved and verified: {record['snapshot_date']}")
                 skipped += 1
                 continue
 
@@ -294,7 +383,7 @@ def main():
                     SNAPSHOT_DIR,
                 )
             except (requests.RequestException, ValueError) as error:
-                log_failed_download(record, error, manifest_path)
+                log_failed_download(record, error, MANIFEST_PATH)
                 failed += 1
                 print(f"Failed: {record['snapshot_date']} - {error}")
 
@@ -308,10 +397,9 @@ def main():
                 continue
 
             # These lines run only after a successful download.
-            append_manifest(download_metadata, manifest_path)
+            append_manifest(download_metadata, MANIFEST_PATH)
             completed[record["source_url"]] = download_metadata
             downloaded += 1
-            print(f"Saved snapshot to: {download_metadata['local_path']}")
 
         print(
             f"Collection complete: {downloaded} downloaded, "

@@ -1,0 +1,6 @@
+outs:
+- md5: 4dd2793119c84d8410f35159d8037d87.dir
+  size: 1637328230
+  nfiles: 5
+  hash: md5
+  path: roads

@@ -17,7 +17,7 @@ results/
 .DS_Store
 
 # Course tracker and pre-migration manifest (local only)
-BMEN642_Project_Tracker_reconciled.xlsx
+BMEN642_Project_Tracker*.xlsx
 provenance/downloads_v0_absolute.csv
 
 # Local tool configuration (not part of the project)
