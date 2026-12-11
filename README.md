@@ -21,8 +21,9 @@ ed-access/
 │   │   ├── ahs/         saved AHS service-disruption pages (tracked by DVC)
 │   │   ├── roads/       Statistics Canada road network file, 2025
 │   │   ├── census/      2021 Census Geographic Attribute File (GAF)
-│   │   ├── facility/    Open Database of Healthcare Facilities (ODHF)
+│   │   ├── facility/    ODHF facility list + saved AHS ED list (2026-11-30)
 │   │   └── traffic/     Alberta highway traffic volumes, 2025
+│   ├── curated/         hand-made tables (eds.csv); see curated/README.md
 │   ├── interim/         tables made from raw/ (can be rebuilt)
 │   └── processed/       final tables used for results (empty for now)
 ├── provenance/          download records: what was fetched, when, and its hash

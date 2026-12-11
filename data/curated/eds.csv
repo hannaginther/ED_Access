@@ -1,0 +1,5 @@
+ed_id,ed_name,notice_names,town,latitude,longitude,coord_source,odhf_index,open_from,open_to,notes
+ED001,Consort Hospital and Care Centre,Consort Hospital and Care Centre|Consort Hospital & Care Centre,Consort,52.0098399,-110.7820183,ODHF v1.1,72,,,ODHF name: Consort Hospital
+ED002,Coronation Hospital and Care Centre,Coronation Hospital and Care Centre|Coronation Hospital & Care Centre,Coronation,52.0962638,-111.459203,ODHF v1.1,76,,,ODHF name has a typo: Coronation Hspital & Care Centre
+ED003,Foothills Medical Centre,,Calgary,51.0642833,-114.1339478,ODHF v1.1,130,,,No ED notices in the AHS archive
+ED004,Hardisty Health Centre,Hardisty Health Centre,Hardisty,52.669316,-111.307616,ODHF v1.1,151,,,

@@ -38,7 +38,8 @@ from datetime import datetime
 from pathlib import Path
 import re
 
-import windows  # the window rules in scripts/windows.py (to_instant, make_window, ...)
+# the window rules in scripts/windows.py (to_instant, make_window, ...)
+import windows
 
 
 NOTICES_CSV = Path("data/interim/ahs/notices.csv")
@@ -50,7 +51,7 @@ WINDOW_FIELDS = [
     "start_date_field",   # the block's "Start Date" text, as written
     "window_text",        # the exact piece of text the window came from
     "start_iso", "end_iso", "duration_min",
-    "reduction_text",     # whole "Bed or Space Reduction" line, kept for the eligibility codebook (T04)
+    "reduction_text",     # whole "Bed or Space Reduction" line
 ]
 UNREAD_FIELDS = [
     "snapshot_date", "town_raw", "facility_raw",
@@ -59,55 +60,111 @@ UNREAD_FIELDS = [
 
 
 def ed_blocks(notice_text):
-    """Return the Emergency Department blocks in one facility's notice text.
+    """Return the Emergency Department sections of one notice's text.
 
-    One notice can hold several services, each starting with
-    "Program or Service:". Return only the blocks whose service mentions
-    "emergency".
+    A notice can describe several services. Each starts with "Program or Service:",
+    followed by that service's name and its own Reduction / Reason / Start Date lines.
     """
-    # Hints:
-    # 1. notice_text.split("Program or Service:") gives one piece per service.
-    #    The first piece is whatever came before the first service (usually "").
-    # 2. The service name is the first line of each piece:  piece.strip().splitlines()[0]
-    # 3. Keep the piece if "emergency" is in the name, lower-cased.
-    #    Real names include "Emergency Department", "Emergency Dept",
-    #    "Acute Care / Emergency Department". Watch out for
-    #    "Surgery - Emergent/Unscheduled": this is not an ED block, and the
-    #    lower-case test above correctly leaves it out ("emergent" is not "emergency").
-    # Check: across all of notices.csv you should get about 4,680 ED blocks.
-    raise NotImplementedError("write ed_blocks")
+    ed_sections = []
+    service_sections = notice_text.split("Program or Service:")
+
+    # service_sections[0] is the text before the first label (usually ""), so skip it
+    for service_section in service_sections[1:]:
+        section_lines = service_section.strip().splitlines()
+
+        if not section_lines:
+            continue
+
+        service_name = section_lines[0]
+        if "emergency" in service_name.lower():
+            ed_sections.append(service_section)
+    return ed_sections
 
 
-def read_field(block, field_name):
-    """Return the text after "field_name:" in a block, or "" if the line is missing.
+def read_field(service_section, field_name):
+    """Return the text after "field_name:" in one service section, or "" if the line is missing.
 
-    Example: read_field(block, "Start Date") -> "June 2, 2025"
+    Example: read_field(ed_section, "Start Date") -> "June 2, 2025"
     """
-    # Hints:
-    # - Loop over block.splitlines(); find the line that starts with field_name + ":".
-    # - Return the part after the colon, with .strip() (some have two spaces:
-    #   "Start Date:  January 14, 2022").
-    # - About 9 ED blocks have no Start Date line, so "" must be a normal result.
-    raise NotImplementedError("write read_field")
+    label = field_name + ":"
+
+    for line in service_section.splitlines():
+        if line.startswith(label):
+            pieces = line.split(":", 1)
+            return pieces[1].strip()
+    return ""
 
 
-def clock_to_hhmm(clock_text):
+def clock_to_hhmm(written_time):
     """Turn a clock time as written into "HHMM" (24-hour).
 
     "1600" -> "1600"   "7 am" -> "0700"   "8 pm" -> "2000"
     "12 am" -> "0000"  "12 pm" -> "1200"  "9:00pm" -> "2100"
+
+    Raises ValueError if the text is not a clock time.
+    Note: "August 31 (12 am)" is converted literally (start of August 31);
+    the ruling on what the notice meant belongs in the T03 rule table.
     """
-    # Hints:
-    # - Lower-case it and remove spaces, dots and ":" first ("8 a.m." -> "8am").
-    # - If it ends in "am" or "pm", cut that off and remember which one it was.
-    # - What is left is "7", "12" or "900" (from "9:00"). If it is 1-2 digits, it is
-    #   hours only; add "00" for minutes.
-    # - 12 am is midnight (00), 12 pm is noon (12); otherwise pm adds 12 hours.
-    # - Return a 4-character string: f"{hours:02d}{minutes:02d}".
-    # Edge case from the data: "August 31 (12 am)" read literally is the START of
-    # August 31, though the notice probably means the end. Convert it literally here;
-    # the ruling belongs in the T03 rule table.
-    raise NotImplementedError("write clock_to_hhmm")
+
+    time_clean = written_time.lower().replace(
+        " ", "").replace(".", "").replace(":", "")
+
+    if time_clean.endswith("am"):
+        am_or_pm = "am"
+    elif time_clean.endswith("pm"):
+        am_or_pm = "pm"
+    else:
+        am_or_pm = ""
+
+    time_digits = time_clean.removesuffix(am_or_pm)
+
+    if not time_digits.isdigit() or len(time_digits) > 4:
+        raise ValueError(f"not a clock time: {written_time!r}")
+
+    # "7" or "12" is hours only; "900" or "1600" ends in two digits of minutes
+    if len(time_digits) <= 2:
+        hours, minutes = int(time_digits), 0
+    else:
+        hours, minutes = int(time_digits[:-2]), int(time_digits[-2:])
+
+    if am_or_pm == "am" and hours == 12:
+        hours = 0
+    elif am_or_pm == "pm" and hours != 12:
+        hours += 12
+
+    if hours > 23 or minutes > 59:
+        raise ValueError(f"not a clock time: {written_time!r}")
+
+    return f"{hours:02d}{minutes:02d}"
+
+
+# Pieces of the window patterns
+MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+DAY = r"\d{1,2}"
+DASH = r"\s*(?:-|–|to)\s*"
+TIME = r"[^()]+"            # anything inside the brackets
+TIME_NO_DASH = r"[^()\-–]+"  # a time inside brackets that also holds a dash
+
+# pair of dates: "June 2 (1700) to June 6 (1700)", "August 27 (8 am) – August 28 (8 am)"
+# (an optional comma after the day covers "October 14, (1700)")
+PAIR_PATTERN = (
+    rf"(?P<m1>{MONTH})\s+(?P<d1>{DAY}),?\s*\((?P<t1>{TIME})\)"
+    rf"{DASH}"
+    rf"(?P<m2>{MONTH})\s+(?P<d2>{DAY}),?\s*\((?P<t2>{TIME})\)"
+)
+# same day: "March 6 (0800 - 1900)"
+SAME_DAY_PATTERN = (
+    rf"(?P<m1>{MONTH})\s+(?P<d1>{DAY}),?\s*"
+    rf"\((?P<t1>{TIME_NO_DASH}){DASH}(?P<t2>{TIME_NO_DASH})\)"
+)
+
+
+def make_date(month_name, day, year, after_month):
+    """Date for "Month D"; moves to the next year if the month is earlier than after_month."""
+    d = datetime.strptime(f"{month_name} {day} {year}", "%B %d %Y").date()
+    if d.month < after_month:
+        d = d.replace(year=year + 1)
+    return d
 
 
 def find_windows(reduction_text, start_date):
@@ -115,62 +172,99 @@ def find_windows(reduction_text, start_date):
 
     start_date is a date object from the block's Start Date (used for the year).
     Returns a list of (window_text, start, end), where start and end are
-    time-zone-aware datetimes made with windows.to_instant.
+    time-zone-aware datetimes made with windows.to_instant, in text order.
     """
-    # Hints:
-    # 1. Write ONE regular expression that matches a pair of dates first:
-    #       Month D (time) <dash or "to"> Month D (time)
-    #    and get it working before adding the same-day form.
-    #    Build it from pieces stored in variables, for example:
-    #       month = r"(January|February|...|December)"
-    #       time  = r"[^()]+"          # anything inside the brackets
-    #    Use named groups (?P<name>...) so you can read the parts with match.group("name").
-    #    Dashes in the data are "-" and "–" (a different character), and sometimes "to".
-    # 2. Use re.finditer(pattern, reduction_text) to loop over ALL matches, not just the first.
-    # 3. For each match, build the dates: datetime.strptime(f"{month} {day} {year}", "%B %d %Y")
-    # 4. The year: start with start_date.year. If the window's month is earlier
-    #    than start_date's month (e.g. Start Date December 28, window "January 2"),
-    #    use year + 1. Do the same check for the end month against the start month
-    #    ("December 31 (2100) - January 1 (0700)"). 8 distinct blocks cross a year.
-    # 5. windows.to_instant(date_text, hhmm) wants "2025-06-02" and "1700";
-    #    use clock_to_hhmm for the time and date.isoformat() for the date.
-    # 6. Then add the same-day form "March 6 (0800 - 1900)" as a second pattern.
-    # 7. If make_window raises ValueError (end not after start), do not crash:
-    #    leave that window out and print the text so you can look at it.
-    #
-    # Toy example of the same idea (not project data):
-    #     text = "Bus 5 (0930) to Bus 7 (1015), Bus 9 (1100) to Bus 2 (1130)"
-    #     pattern = r"Bus (?P<a>\d+) \((?P<t1>\d{4})\) to Bus (?P<b>\d+) \((?P<t2>\d{4})\)"
-    #     for m in re.finditer(pattern, text):
-    #         print(m.group(0), m.group("a"), m.group("t1"))
-    raise NotImplementedError("write find_windows")
+    matches = []
+    for m in re.finditer(PAIR_PATTERN, reduction_text):
+        matches.append((m, True))
+    for m in re.finditer(SAME_DAY_PATTERN, reduction_text):
+        matches.append((m, False))
+    matches.sort(key=lambda pair: pair[0].start())
+
+    found = []
+    for m, is_pair in matches:
+        window_text = m.group(0)
+        try:
+            first_day = make_date(m.group("m1"), m.group("d1"),
+                                  start_date.year, start_date.month)
+            if is_pair:
+                last_day = make_date(m.group("m2"), m.group("d2"),
+                                     first_day.year, first_day.month)
+            else:
+                last_day = first_day
+            start = windows.to_instant(
+                first_day.isoformat(), clock_to_hhmm(m.group("t1")))
+            end = windows.to_instant(
+                last_day.isoformat(), clock_to_hhmm(m.group("t2")))
+            start, end = windows.make_window(start, end)
+        except ValueError as problem:
+            print(f"  skipped {window_text!r}: {problem}")
+            continue
+        found.append((window_text, start, end))
+    return found
 
 
 def main():
-    # Steps:
-    # 1. Open NOTICES_CSV with csv.DictReader. Columns you need: snapshot_date,
-    #    town_raw, facility_raw, notice_text_raw.
-    # 2. For each row, for each block in ed_blocks(row["notice_text_raw"]):
-    #      - reduction = read_field(block, "Bed or Space Reduction")
-    #      - start_text = read_field(block, "Start Date")
-    #      - if start_text is "", add the block to the unread list and move on.
-    #      - start_date = datetime.strptime(start_text, "%B %d, %Y").date()
-    #      - found = find_windows(reduction, start_date)
-    #      - if nothing found: add the block to the unread list.
-    #      - else: one output row per window. windows.window_to_text gives
-    #        start_iso/end_iso; windows.duration_minutes gives duration_min.
-    # 3. Write both lists with csv.DictWriter (WINDOW_FIELDS, UNREAD_FIELDS).
-    # 4. Print four counts: ED blocks seen, blocks with windows, unread blocks,
-    #    windows written.
-    #
-    # How to check the result:
-    # - About 6 in 10 distinct ED texts contain a dated window, so expect a few
-    #   thousand window rows and a long unread list. That is fine for version 1.
-    # - Pick 10 random rows of ed_windows.csv and compare each with its
-    #   reduction_text by eye. Write down any mistake in tests/test_build_windows.py.
-    # - Sort ed_blocks_unread.csv by reduction_text and skim it: it tells you which
-    #   format to handle next.
-    raise NotImplementedError("write main")
+    window_rows = []
+    unread_rows = []
+    blocks_seen = 0
+    blocks_with_windows = 0
+
+    with open(NOTICES_CSV, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            for ed_section in ed_blocks(row["notice_text_raw"]):
+                blocks_seen += 1
+                reduction = read_field(ed_section, "Bed or Space Reduction")
+                start_text = read_field(ed_section, "Start Date")
+
+                unread = {
+                    "snapshot_date": row["snapshot_date"],
+                    "town_raw": row["town_raw"],
+                    "facility_raw": row["facility_raw"],
+                    "start_date_field": start_text,
+                    "end_date_field": read_field(ed_section, "Anticipated End Date"),
+                    "reduction_text": reduction,
+                }
+
+                try:
+                    start_date = datetime.strptime(
+                        start_text, "%B %d, %Y").date()
+                except ValueError:
+                    # no Start Date, or one written another way: no year to use
+                    unread_rows.append(unread)
+                    continue
+
+                found = find_windows(reduction, start_date)
+                if not found:
+                    unread_rows.append(unread)
+                    continue
+
+                blocks_with_windows += 1
+                for window_text, start, end in found:
+                    start_iso, end_iso = windows.window_to_text((start, end))
+                    window_rows.append({
+                        "snapshot_date": row["snapshot_date"],
+                        "town_raw": row["town_raw"],
+                        "facility_raw": row["facility_raw"],
+                        "start_date_field": start_text,
+                        "window_text": window_text,
+                        "start_iso": start_iso,
+                        "end_iso": end_iso,
+                        "duration_min": windows.duration_minutes((start, end)),
+                        "reduction_text": reduction,
+                    })
+
+    for path, fields, rows in [(WINDOWS_CSV, WINDOW_FIELDS, window_rows),
+                               (UNREAD_CSV, UNREAD_FIELDS, unread_rows)]:
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    print(f"ED blocks seen:       {blocks_seen}")
+    print(f"blocks with windows:  {blocks_with_windows}")
+    print(f"unread blocks:        {len(unread_rows)}")
+    print(f"windows written:      {len(window_rows)}")
 
 
 if __name__ == "__main__":
