@@ -4,13 +4,40 @@
     section("Inputs")
     line("data/raw/census/2021_92-151_X.csv", "68,167 Alberta blocks")
     table(df, left=["name"])
+
+While a script is still working, these say what it is doing:
+
+    start("build_origins", "one trip origin per populated Alberta DA")
+    step("Reading the census blocks")
+    progress(20, 102, "EDs")
 """
+
+import time
 
 import pandas as pd
 
 
 LABEL_WIDTH = 28
 MAX_CELL = 45      # longer text in a table cell is cut and ends with "..."
+
+
+STARTED = time.perf_counter()
+
+
+def start(script, purpose):
+    """Printed before any work is done: which script this is and what it makes."""
+    print(f"\n=== {script} ===\n{purpose}\n", flush=True)
+
+
+def step(message):
+    """One progress line, with the seconds since the script started."""
+    print(f"[{time.perf_counter() - STARTED:6.1f} s] {message}", flush=True)
+
+
+def progress(done, total, what, every=1):
+    """A counter inside a long loop: printed every `every` items and at the end."""
+    if done % every == 0 or done == total:
+        print(f"           {done:,} of {total:,} {what}", flush=True)
 
 
 def title(script, purpose):

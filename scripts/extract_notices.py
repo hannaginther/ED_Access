@@ -26,6 +26,7 @@ from bs4 import BeautifulSoup, Tag
 import pandas as pd
 
 import report as r
+import step_figures as fig
 
 
 EXTRACTOR_VERSION = "1.1.0"   # 1.1.0: list items (<li>) kept in the notice text
@@ -221,14 +222,24 @@ def parse_args():
     return parser.parse_args()
 
 
+def show_steps(snapshot_rows):
+    """Quick-look figure: how many facility notices each saved page held."""
+    pages = pd.DataFrame(snapshot_rows)
+    fig.line("extract_notices", "01_notices_per_page",
+             pd.to_datetime(pages["snapshot_date"]), pages["n_notices"],
+             "Facility notices on each saved AHS page", "", "Notices on the page", step=True)
+
+
 def main():
+    r.start("extract_notices", "Copy every facility notice out of each saved AHS page, word for word.")
     args = parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
     records = load_manifest_records(args.manifest)
 
+    r.step(f"Reading {len(records):,} saved pages (each is checked against its download hash)")
     snapshot_rows = []
     notice_rows = []
-    for record in records:
+    for number, record in enumerate(records, 1):
         path = PROJECT_DIR / record["local_path"]
         sha = sha256_hex(path.read_bytes())
         if sha != record["sha256"]:
@@ -242,10 +253,15 @@ def main():
         )
         snapshot_rows.append(snapshot)
         notice_rows.extend(notices)
+        r.progress(number, len(records), f"pages read, up to {record['snapshot_date']} "
+                   f"({len(notice_rows):,} notices so far)", every=100)
 
+    r.step("Writing snapshots.csv and notices.csv")
     write_table(args.out_dir / "snapshots.csv", SNAPSHOT_FIELDS, snapshot_rows)
     write_table(args.out_dir / "notices.csv", NOTICE_FIELDS, notice_rows)
 
+    r.step("Drawing the quick-look figure")
+    show_steps(snapshot_rows)
     report(args, records, snapshot_rows, notice_rows)
 
 

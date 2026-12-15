@@ -12,6 +12,7 @@ Every row records where its value came from or why it was decided.
 | `ed_review_decisions.csv` | hand | nobody (record only) | The review behind the two fix files: part A ED coordinates (21), part B notice spellings (25), each with its evidence and status |
 | `notice_text_fixes.csv` | hand | `build_ed_windows.py` | Reviewed rewrites and exclusions, with a reason for each notice |
 | `notice_revisions.csv` | hand | `build_ed_windows.py` | Earlier and replacement notice IDs, the first affected local time, and the basis for retiring the earlier schedule from that time onward |
+| `alberta_outline.geojson` | simplified from the OpenStreetMap extract in `provenance/valhalla_inputs.csv` (© OpenStreetMap contributors, ODbL) | `step_figures.py`, `make_figures.py` | Alberta's border, drawn behind maps only. Never used in a calculation |
 | `notice_review_decisions.csv` | hand | `build_ed_windows.py` | Review flags checked by hand and accepted as read: `notice_id`, `check`, `reason` |
 
 ## eds.csv: Alberta emergency departments
