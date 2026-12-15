@@ -1,0 +1,24 @@
+ahs_id,town,latitude,longitude,coord_source,odhf_index,odhf_name,open_from,open_to,notes
+1126450,Consort,52.0098399,-110.7820183,ODHF v1.1,72,Consort Hospital,,,ODHF name: Consort Hospital
+1075687,Coronation,52.0962638,-111.459203,ODHF v1.1,76,Coronation Hspital & Care Centre,,,ODHF name has a typo: Coronation Hspital & Care Centre
+1075668,Bonnyville,54.26375329999999,-110.7414916,ODHF v1.1,34,Bonnyville Health Centre,,,ODHF name: Bonnyville Health Centre.
+1075603,Fox Creek,54.4046429,-116.80140300000001,ODHF v1.1,136,Fox Creek Health Care Centre,,,ODHF name: Fox Creek Health Care Centre.
+1075679,Smoky Lake,54.12113299999999,-112.465024,ODHF v1.1,256,Smoky Lake (George Mcdougall Memorial) Healthcare Centre,,,ODHF name: Smoky Lake (George Mcdougall Memorial) Healthcare Centre.
+1131046,Grande Prairie,55.1812676,-118.8242631,"manual: Google Maps lookup of AHS street address, 2026-12-11",,,,,"New hospital (opened 2021) not in ODHF; ODHF 220 Queen Elizabeth II is the old site, not used."
+1075694,Killam,52.788934,-111.85954299999999,ODHF v1.1,167,Killam General Hospital,,,ODHF name: Killam General Hospital.
+1116568,Lloydminster,53.272630500000005,-109.9895267,ODHF v1.1,8739,Lloydminster Hospital,,,ODHF name: Lloydminster Hospital. In Lloydminster SK but on AHS ED list; kept for now (revisit). ODHF row is province sk.
+1075608,Peace River,56.231053,-117.35444199999999,ODHF v1.1,208,Peace River Community Health Centre,,,ODHF name: Peace River Community Health Centre.
+1075676,Mayerthorpe,53.95219399999999,-115.1472169,ODHF v1.1,187,Mayerthorpe Health Care Centre,,,ODHF name: Mayerthorpe Health Care Centre.
+1075704,Sundre,51.807789,-114.63548600000001,ODHF v1.1,279,Sundre Hospital & Care Centre,,,ODHF name: Sundre Hospital & Care Centre.
+1075685,Castor,52.2234403,-111.9068616,ODHF v1.1,87,Covenant Health Our Lady of the Rosary Hospital,,,ODHF name: Covenant Health Our Lady of the Rosary Hospital.
+1075674,Jasper,52.876107,-118.084299,ODHF v1.1,165,Jasper (Seton) Healthcare Centre,,,ODHF name: Jasper (Seton) Healthcare Centre.
+1075702,Vegreville,53.493974,-112.033805,ODHF v1.1,265,St. Joseph's General Hospital - Vegreville,,,ODHF name: St. Joseph's General Hospital - Vegreville.
+1075703,Camrose,53.0142926,-112.83054009999998,ODHF v1.1,267,St. Mary's Camrose,,,ODHF name: St. Mary's Camrose.
+1075680,St Paul,53.9888438,-111.2904497,ODHF v1.1,270,St. Paul Healthcare Centre,,,ODHF name: St. Paul Healthcare Centre.
+7003078,Edmonton,53.5206343,-113.524527,ODHF v1.1,309,University of Alberta Hospital and Stollery Children's Hospital,,,ODHF name: University of Alberta Hospital and Stollery Children's Hospital. Shares ODHF 309 site with University of Alberta Hospital (ED091).
+1101591,Sherwood Park,53.5682671,-113.2763995,"manual: Google Maps lookup of AHS street address, 2026-12-11",276,Strathcona Community Hospital,,,ODHF name: Strathcona Community Hospital. ODHF 276 is this facility but has no coordinates.
+1005220,Edmonton,53.5206343,-113.524527,ODHF v1.1,309,University of Alberta Hospital and Stollery Children's Hospital,,,ODHF name: University of Alberta Hospital and Stollery Children's Hospital. Shares ODHF 309 site with Stollery (ED082).
+1075682,Wabasca,55.94296429999999,-113.80185729999998,ODHF v1.1,317,Wabasca/Desmarais Healthcare Centre,,,"ODHF name: Wabasca/Desmarais Healthcare Centre. ODHF lists it as Ambulatory health care services, not Hospitals."
+1017908,Stony Plain,53.537465000000005,-113.97713300000001,ODHF v1.1,322,Westview Health Centre,,,ODHF name: Westview Health Centre.
+1102706,Westlock,54.146530000000006,-113.85325900000001,ODHF v1.1,320,Westlock Healthcare Centre (h),,,ODHF name: Westlock Healthcare Centre (h).
+1075675,Lac La Biche,54.764751000000004,-111.96449399999999,ODHF v1.1,173,LAC LA BICHE HEALTHCARE CENTRE,,,ODHF name: LAC LA BICHE HEALTHCARE CENTRE.

@@ -1,62 +1,60 @@
 # Hand-made tables
 
-Files in this folder are filled in by hand and tracked by Git (not DVC).
-Record where every value came from.
+Files in this folder hold hand decisions and are tracked by Git (not DVC).
+Scripts read them on every run, so rerunning a script never erases a decision.
+Every row records where its value came from or why it was decided.
+
+| File | Made by | Read by | What it holds |
+| --- | --- | --- | --- |
+| `eds.csv` | `build_eds.py` (from the AHS list, ODHF and the two fix files below) | `build_ed_windows.py`, `build_network.py`, later steps | The 102 Alberta EDs with coordinates and notice spellings |
+| `ed_fixes.csv` | hand | `build_eds.py` | Per-ED fixes: coordinates matched or geocoded by hand, and notes (23 rows) |
+| `notice_name_fixes.csv` | hand | `build_eds.py` | Notice spellings that don't match an AHS name, and the ED they belong to (22 rows) |
+| `ed_review_decisions.csv` | hand | nobody (record only) | The review behind the two fix files: part A ED coordinates (21), part B notice spellings (25), each with its evidence and status |
+| `notice_text_fixes.csv` | hand | `build_ed_windows.py` | Reviewed rewrites and exclusions, with a reason for each notice |
+| `notice_revisions.csv` | hand | `build_ed_windows.py` | Earlier and replacement notice IDs, the first affected local time, and the basis for retiring the earlier schedule from that time onward |
+| `notice_review_decisions.csv` | hand | `build_ed_windows.py` | Review flags checked by hand and accepted as read: `notice_id`, `check`, `reason` |
 
 ## eds.csv: Alberta emergency departments
 
-One row per ED. Four example rows are filled in (Consort, Coronation,
-Foothills and Hardisty). Keep them and add the rest.
+One row per ED (102). Do not edit by hand: change `ed_fixes.csv` or
+`notice_name_fixes.csv` and rerun `python scripts/build_eds.py`.
 
-| Column | What to put | Example |
-| --- | --- | --- |
-| `ed_id` | Short ID: ED001, ED002, ... Never reuse or renumber one. | `ED002` |
-| `ed_name` | Name exactly as on the AHS ED list (see Sources) | `Coronation Hospital and Care Centre` |
-| `notice_names` | Every spelling of this ED in `facility_raw` of `data/interim/ahs/notices.csv`, separated by `\|`. Blank if it never had an ED notice. | `Coronation Hospital and Care Centre\|Coronation Hospital & Care Centre` |
-| `town` | Town or city | `Coronation` |
-| `latitude`, `longitude` | Decimal degrees | `52.0962638`, `-111.459203` |
-| `coord_source` | `ODHF v1.1`, or how you got it if not from ODHF | `manual: map lookup of AHS street address` |
-| `odhf_index` | `index` column of the matching ODHF row; blank if none | `76` |
-| `open_from`, `open_to` | Only if the ED opened, closed for good or moved during the study period (YYYY-MM-DD). Leave blank if it operated throughout. | |
-| `notes` | Anything odd: name mismatches, border location, a decision you made | `ODHF name has a typo` |
+| Column | What it holds |
+| --- | --- |
+| `ed_id` | Short ID: ED001, ED002, ... Never reused or renumbered |
+| `ahs_id` | Facility ID on the AHS "Find Healthcare" list |
+| `ed_name` | Name exactly as on the AHS ED list |
+| `town` | Town or city |
+| `latitude`, `longitude` | Decimal degrees (hospital building, not the ED entrance) |
+| `coord_source` | `ODHF v1.1` (100 EDs), or how the address was geocoded by hand (2) |
+| `odhf_index`, `odhf_name` | Matching ODHF row and its name; blank if none |
+| `notice_names` | Every spelling of this ED in the AHS notices, `\|`-separated; blank if it never had a notice |
+| `blank_name_notice_ids` | Notices with no facility name, assigned to this ED by town |
+| `open_from`, `open_to` | Only if the ED opened, closed for good or moved in the study period (none did) |
+| `notes` | Name mismatches, border location, decisions |
 
-## Sources
+Sources:
 
 - **AHS ED list:** `data/raw/facility/ahs_ed_list/ed_service_list_all_da4d913f8fa6.html`
   (AHS "Find Healthcare" Emergency service list, retrieved 2026-11-30; see
-  `retrieval_record.csv` in that folder). It lists **102 EDs**. Open the file in a browser to read it.
-- **Coordinates:** `data/raw/facility/odhf_v1.1/odhf_v1.1.csv`. Use rows where
-  `province` is `ab` and `odhf_facility_type` is `Hospitals`.
-- **Notice names:** `facility_raw` in `data/interim/ahs/notices.csv`.
+  `retrieval_record.csv` in that folder).
+- **Coordinates:** `data/raw/facility/odhf_v1.1/odhf_v1.1.csv`, Alberta hospitals.
+- **Notice names:** `facility_name` in `data/interim/ahs/ed_notices.csv`.
 
-## Suggested order
+Decisions recorded in `notes`:
 
-1. Copy the 102 names from the AHS ED list into `ed_name` and number them.
-2. Find each one in ODHF and copy `index`, `latitude` and `longitude`.
-   About 74 names match exactly, about 17 nearly match (typos, "&" vs "and"),
-   and about 11 have no clear match. Searching by town is easier than by name.
-3. Some Alberta hospitals in ODHF have **blank coordinates** (27 of them).
-   For those, get the address from the AHS facility page, find it on a map,
-   and write how you did it in `coord_source`.
-4. Fill in `notice_names`. 70 different facility names have ED notices; only 44
-   are spelled exactly as on the ED list. Every one of the 70 must end up in
-   exactly one row.
-5. A name in the notices that is not on the current ED list is either a spelling
-   variant or an ED that closed or was renamed. If it closed, add a row for it and
-   fill in `open_to`. Explain the evidence in `notes`.
+- **Lloydminster Hospital (Saskatchewan side)** is on the AHS list, so it is kept for now (revisit).
+- University of Alberta Hospital and Stollery share one site, so they share coordinates.
 
-## Things to decide (write each decision in `notes`)
+## notice_text_fixes.csv: hand rewrites of ED notices
 
-- **Lloydminster Hospital (Saskatchewan)** is on the AHS list but sits on the
-  Saskatchewan side of the border. Your scope is Alberta EDs: include it or not?
-- **Fort Saskatchewan Community Hospital** is in Alberta. Don't confuse it with the one above.
-- ODHF gives the building location, not the ED entrance. That's fine; it is a
-  stated simplification for the report (ED access points).
+For ED notices whose wording no rule in `scripts/build_ed_windows.py` can read. Each row
+rewrites one notice's "Bed or Space Reduction" text into wording the script reads; the
+original text stays unchanged in `data/interim/ahs/ed_notices.csv`.
 
-## How to check it
-
-- 102 rows, or more if you added closed EDs. No duplicate `ed_id` and no blank coordinates.
-- Every latitude is between 49 and 60, and every longitude between -120 and -110.
-- Every one of the 70 notice names appears in exactly one row.
-- Save as **CSV UTF-8** if you edit in Excel or Numbers, then open the file in a
-  text editor once to check it still looks like the example rows.
+| Column | What to put |
+| --- | --- |
+| `notice_id` | ID from `ed_notices.csv`. Several rows for one notice (two statuses or two periods) are each read on their own. |
+| `reduction_as_read` | The rewritten text, e.g. `Emergency department closed from 1800 to 0700 daily`. `DROP` = the notice gives no ED window (say why in `reason`). |
+| `start_date`, `end_date` | Optional (YYYY-MM-DD). Replace the notice's own dates when the text gives its own period. End date = the day service returns. |
+| `reason` | What the notice says and why it was rewritten this way |

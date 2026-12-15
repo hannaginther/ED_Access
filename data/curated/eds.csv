@@ -1,5 +1,103 @@
-ed_id,ed_name,notice_names,town,latitude,longitude,coord_source,odhf_index,open_from,open_to,notes
-ED001,Consort Hospital and Care Centre,Consort Hospital and Care Centre|Consort Hospital & Care Centre,Consort,52.0098399,-110.7820183,ODHF v1.1,72,,,ODHF name: Consort Hospital
-ED002,Coronation Hospital and Care Centre,Coronation Hospital and Care Centre|Coronation Hospital & Care Centre,Coronation,52.0962638,-111.459203,ODHF v1.1,76,,,ODHF name has a typo: Coronation Hspital & Care Centre
-ED003,Foothills Medical Centre,,Calgary,51.0642833,-114.1339478,ODHF v1.1,130,,,No ED notices in the AHS archive
-ED004,Hardisty Health Centre,Hardisty Health Centre,Hardisty,52.669316,-111.307616,ODHF v1.1,151,,,
+ed_id,ahs_id,ed_name,town,latitude,longitude,coord_source,odhf_index,odhf_name,notice_names,blank_name_notice_ids,open_from,open_to,notes
+ED001,1075651,Alberta Children's Hospital,Calgary,51.074582,-114.148426,ODHF v1.1,10,Alberta Children's Hospital,,,,,
+ED002,1075666,Athabasca Healthcare Centre,Athabasca,54.717240000000004,-113.254056,ODHF v1.1,15,Athabasca Healthcare Centre,Athabasca Healthcare Centre,,,,
+ED003,1075667,Barrhead Healthcare Centre,Barrhead,54.1197041,-114.4001676,ODHF v1.1,18,Barrhead Healthcare Centre,Barrhead Healthcare Centre|Barrhead Healthcare Centree,,,,
+ED004,1075540,Bassano Health Centre,Bassano,50.7892616,-112.46105700000001,ODHF v1.1,21,Bassano Health Centre,Bassano Health Centre,,,,
+ED005,1075599,Beaverlodge Municipal Hospital,Beaverlodge,55.2136098,-119.42409280000001,ODHF v1.1,22,Beaverlodge Municipal Hospital,Beaverlodge Municipal Hospital,,,,
+ED006,1075554,Big Country Hospital,Oyen,51.351289,-110.479297,ODHF v1.1,31,Big Country Hospital,Big Country Hospital|Big Country Hospital (Rural Critical Access Site) (Oyen),,,,
+ED007,1075668,Bonnyville Healthcare Centre,Bonnyville,54.26375329999999,-110.7414916,ODHF v1.1,34,Bonnyville Health Centre,,,,,ODHF name: Bonnyville Health Centre.
+ED008,1075542,Bow Island Health Centre,Bow Island,49.8655484,-111.3793987,ODHF v1.1,36,Bow Island Health Centre,Bow Island Health Centre,,,,
+ED009,1075669,Boyle Healthcare Centre,Boyle,54.588366,-112.801974,ODHF v1.1,38,Boyle Healthcare Centre,Boyle Healthcare Centre,,,,
+ED010,1075551,Brooks Health Centre,Brooks,50.567656400000004,-111.890977,ODHF v1.1,41,Brooks Health Centre,,,,,
+ED011,1075653,Canmore General Hospital,Canmore,51.09301,-115.350651,ODHF v1.1,44,Canmore General Hospital,,,,,
+ED012,1075562,Cardston Health Centre,Cardston,49.201947,-113.305761,ODHF v1.1,51,Cardston Health Centre,,,,,
+ED013,1075601,Central Peace Health Complex,Spirit River,55.776981000000006,-118.83875400000001,ODHF v1.1,63,Central Peace Health Complex,Central Peace Health Complex|Central Peace Health Complex (Spirit River),,,,
+ED014,1075565,Chinook Regional Hospital,Lethbridge,49.68535,-112.81518510000001,ODHF v1.1,66,Chinook Regional Hospital,,,,,
+ED015,1075654,Claresholm General Hospital,Claresholm,50.018656,-113.582623,ODHF v1.1,68,Claresholm General Hospital,,,,,
+ED016,1075670,Cold Lake Healthcare Centre,Cold Lake,54.4658735,-110.199018,ODHF v1.1,71,Cold Lake Healthcare Centre,Cold Lake Healthcare Centre,,,,
+ED017,1126450,Consort Hospital and Care Centre,Consort,52.0098399,-110.7820183,ODHF v1.1,72,Consort Hospital,Consort Hospital & Care Centre|Consort Hospital and Care Centre,,,,ODHF name: Consort Hospital
+ED018,1075687,Coronation Hospital and Care Centre,Coronation,52.0962638,-111.459203,ODHF v1.1,76,Coronation Hspital & Care Centre,Coronation Hospital & Care Centre|Coronation Hospital and Care Centre,,,,ODHF name has a typo: Coronation Hspital & Care Centre
+ED019,1075573,Crowsnest Pass Health Centre,Blairmore,49.6131739,-114.4736247,ODHF v1.1,96,Crowsnest Pass Health Centre,,,,,
+ED020,1075688,Daysland Health Centre,Daysland,52.868425,-112.272521,ODHF v1.1,98,Daysland Health Centre,Daysland Health Centre,,,,
+ED021,1039627,Devon General Hospital,Devon,53.351493000000005,-113.73078500000001,ODHF v1.1,100,Devon General Hospital,,,,,
+ED022,1075655,Didsbury District Health Services,Didsbury,51.661795,-114.123674,ODHF v1.1,101,Didsbury District Health Services,,,,,
+ED023,1075689,Drayton Valley Hospital and Care Centre,Drayton Valley,53.211841,-114.96919299999999,ODHF v1.1,106,Drayton Valley Hospital & Care Centre,Drayton Valley Health Centre|Drayton Valley Hospital & Care Centre|Drayton Valley Hospital and Care Centre,,,,
+ED024,1075690,Drumheller Health Centre,Drumheller,51.4698073,-112.7259344,ODHF v1.1,108,Drumheller Health Centre,Drumheller Health Care Centre|Drumheller Health Centre,,,,
+ED025,1111127,Edson Healthcare Centre,Edson,53.59182,-116.40700000000001,ODHF v1.1,111,Edson Healthcare Centre,Edson Healthcare Centre,,,,
+ED026,1105219,Elk Point Healthcare Centre,Elk Point,53.8969745,-110.9058049,ODHF v1.1,112,Elk Point Healthcare Centre,Elk Point Healthcare Centre,,,,
+ED027,1075602,Fairview Health Complex ,Fairview,56.070965599999994,-118.3845521,ODHF v1.1,127,Fairview Health Complex,Fairview Health Complex,,,,
+ED028,1075657,Foothills Medical Centre,Calgary,51.0642833,-114.13394779999999,ODHF v1.1,130,Foothills Medical Centre,,,,,
+ED029,1075580,Fort Macleod Health Centre,Fort Macleod,49.726332,-113.3932472,ODHF v1.1,131,Fort Macleod Health Centre,Fort Macleod Health Cente|Fort Macleod Health Centre,,,,
+ED030,1017906,Fort Saskatchewan Community Hospital,Fort Saskatchewan,53.693158999999994,-113.213229,ODHF v1.1,133,Fort Saskatchewan Community Hospital,,,,,
+ED031,1075603,Fox Creek Healthcare Centre,Fox Creek,54.4046429,-116.80140300000001,ODHF v1.1,136,Fox Creek Health Care Centre,Fox Creek Healthcare Centre,,,,ODHF name: Fox Creek Health Care Centre.
+ED032,1075679,George McDougall - Smoky Lake Healthcare Centre,Smoky Lake,54.12113299999999,-112.465024,ODHF v1.1,256,Smoky Lake (George Mcdougall Memorial) Healthcare Centre,George McDougal - Smoky Lake Healthcare Centre|George McDougall - Smoky Lake Healthcare Centre|George McDougall - Smoky Lake Healthcare Centre Smoky Lake,N45004d6703|Ndd638544bc,,,ODHF name: Smoky Lake (George Mcdougall Memorial) Healthcare Centre.
+ED033,1075604,Grande Cache Community Health Complex,Grande Cache,53.8915173,-119.11921840000001,ODHF v1.1,142,Grande Cache Community Health Complex,,,,,
+ED034,1131046,Grande Prairie Regional Hospital,Grande Prairie,55.1812676,-118.8242631,"manual: Google Maps lookup of AHS street address, 2026-12-11",,,,,,,"New hospital (opened 2021) not in ODHF; ODHF 220 Queen Elizabeth II is the old site, not used."
+ED035,8192,Grey Nuns Community Hospital,Edmonton,53.4615831,-113.4297243,ODHF v1.1,144,Grey Nuns Community Hospital,,,,,
+ED036,1075605,Grimshaw / Berwyn and District Community Health Centre,Grimshaw,56.190388,-117.62725,ODHF v1.1,146,Grimshaw / Berwyn and District Community Health Centre,Grimshaw/Berwyn & District Community Health Centre|Grimshaw/Berwyn District Community Health Centre,,,,
+ED037,1075691,Hanna Health Centre,Hanna,51.6489192,-111.92820359999999,ODHF v1.1,150,Hanna Health Centre,,,,,
+ED038,1075692,Hardisty Health Centre,Hardisty,52.669316,-111.307616,ODHF v1.1,151,Hardisty Health Centre,Hardisty Health Centre,,,,
+ED039,1075606,High Prairie Health Complex,High Prairie,55.431644999999996,-116.454926,ODHF v1.1,153,High Prairie Health Complex,High Prairie Health Complex,,,,
+ED040,1075658,High River General Hospital,High River,50.5751035,-113.87994779999998,ODHF v1.1,155,High River General Hospital,,,,,
+ED041,1075673,Hinton Healthcare Centre,Hinton,53.398281000000004,-117.58528999999999,ODHF v1.1,157,Hinton Healthcare Centre,Hinton Healthcare Centre|Hinton Healthcare Centre (Rural Primary Stroke Centre),,,,
+ED042,1075693,Innisfail Health Centre,Innisfail,52.019015,-113.9514399,ODHF v1.1,160,Innisfail Health Centre,,,,,
+ED043,1075694,Killam Health Care Centre,Killam,52.788934,-111.85954299999999,ODHF v1.1,167,Killam General Hospital,,,,,ODHF name: Killam General Hospital.
+ED044,1075695,Lacombe Hospital and Care Centre,Lacombe,52.460676600000006,-113.7411041,ODHF v1.1,174,Lacombe Hospital & Care Centre,Lacombe Hospital & Care Centre|Lacombe Hospital and Care Centre,,,,
+ED045,1109157,Lamont Health Care Centre,Lamont,53.762612,-112.78858100000001,ODHF v1.1,175,Lamont Health Care Centre,,,,,
+ED046,1006880,Leduc Community Hospital,Leduc,53.254835899999996,-113.5453314,ODHF v1.1,177,Leduc Community Hospital,,,,,
+ED047,1116568,Lloydminster Hospital (Saskatchewan),Lloydminster,53.272630500000005,-109.9895267,ODHF v1.1,8739,Lloydminster Hospital,,,,,ODHF name: Lloydminster Hospital. In Lloydminster SK but on AHS ED list; kept for now (revisit). ODHF row is province sk.
+ED048,1075607,Manning Community Health Centre,Manning,56.927995900000006,-117.621417,ODHF v1.1,182,Manning Community Health Centre,Manning Community Health Centre,,,,
+ED049,1075608,Marshall Eliuk Peace River Community Health Centre,Peace River,56.231053,-117.35444199999999,ODHF v1.1,208,Peace River Community Health Centre,Peace River Community Health Centre,,,,ODHF name: Peace River Community Health Centre.
+ED050,1075676,Mayerthorpe Healthcare Centre,Mayerthorpe,53.95219399999999,-115.1472169,ODHF v1.1,187,Mayerthorpe Health Care Centre,,,,,ODHF name: Mayerthorpe Health Care Centre.
+ED051,1075552,Medicine Hat Regional Hospital,Medicine Hat,50.034733,-110.702725,ODHF v1.1,189,Medicine Hat Regional Hospital,,,,,
+ED052,1075586,Milk River Health Centre,Milk River,49.148255999999996,-112.0763544,ODHF v1.1,190,Milk River Health Centre,Milk River Health Centre,N3b648b4a1c,,,
+ED053,1075652,Mineral Springs Hospital,Banff,51.1791402,-115.57467539999999,ODHF v1.1,191,Mineral Springs Hospital,,,,,
+ED054,1006883,Misericordia Community Hospital,Edmonton,53.5210277,-113.61231969999999,ODHF v1.1,192,Misericordia Community Hospital,,,,,
+ED055,1075704,Myron Thompson Health Centre,Sundre,51.807789,-114.63548600000001,ODHF v1.1,279,Sundre Hospital & Care Centre,Myron Thompson Health Centre,,,,ODHF name: Sundre Hospital & Care Centre.
+ED056,1008557,Northeast Community Health Centre,Edmonton,53.604271999999995,-113.417472,ODHF v1.1,194,Northeast Community Health Centre,,,,,
+ED057,1075677,Northern Lights Regional Health Centre,Fort Mcmurray,56.71635229999999,-111.3622389,ODHF v1.1,195,Northern Lights Regional Health Centre,,,,,
+ED058,1075519,Northwest Health Centre,High Level,58.513525699999995,-117.16215290000001,ODHF v1.1,196,Northwest Health Centre,,,,,
+ED059,1079572,Oilfields General Hospital,Black Diamond,50.678014399999995,-114.23441270000001,ODHF v1.1,197,Oilfields General Hospital,,,,,
+ED060,1075696,Olds Hospital and Care Centre,Olds,51.8013128,-114.11783490000002,ODHF v1.1,199,Olds Hospital & Care Centre,,,,,
+ED061,1075685,Our Lady of the Rosary Hospital,Castor,52.2234403,-111.9068616,ODHF v1.1,87,Covenant Health Our Lady of the Rosary Hospital,,,,,ODHF name: Covenant Health Our Lady of the Rosary Hospital.
+ED062,1075660,Peter Lougheed Centre,Calgary,51.078059,-113.98295,ODHF v1.1,209,Peter Lougheed Centre,,,,,
+ED063,1110976,Pincher Creek Health Centre,Pincher Creek,49.493452000000005,-113.94693500000001,ODHF v1.1,210,Pincher Creek Health Centre,Pincher Creek Health Centre,,,,
+ED064,1075697,Ponoka Hospital and Care Centre,Ponoka,52.684723999999996,-113.58951100000002,ODHF v1.1,214,Ponoka Hospital and Care Centre,Ponoka Hospital & Care Centre|Ponoka Hospital & Health Centre|Ponoka Hospital and Care Centre,,,,
+ED065,1105624,Provost Health Centre,Provost,52.357969,-110.26483999999999,ODHF v1.1,215,Provost Health Centre,,,,,
+ED066,1075592,Raymond Health Centre,Raymond,49.4647002,-112.65058400000001,ODHF v1.1,223,Raymond Health Centre,,,,,
+ED067,1075699,Red Deer Regional Hospital Centre,Red Deer,52.2607786,-113.818671,ODHF v1.1,224,Red Deer Regional Hospital Centre,Red Deer Regional Hospital,,,,
+ED068,1017907,Redwater Health Centre,Redwater,53.9495991,-113.12558130000001,ODHF v1.1,225,Redwater Health Centre,Redwater Health Centre,Ne5c04499de,,,
+ED069,1075700,Rimbey Hospital and Care Centre,Rimbey,52.6396975,-114.2459585,ODHF v1.1,237,Rimbey Hospital & Care Centre,,,,,
+ED070,1075701,Rocky Mountain House Health Centre,Rocky Mountain House,52.3785683,-114.92020500000001,ODHF v1.1,239,Rocky Mountain House Health Centre,Rocky Mountain House Health Centre,,,,
+ED071,1075661,Rockyview General Hospital,Calgary,50.989822100000005,-114.096632,ODHF v1.1,241,Rockyview General Hospital,,,,,
+ED072,1006882,Royal Alexandra Hospital,Edmonton,53.5573875,-113.497772,ODHF v1.1,243,Royal Alexandra Hospital,Royal Alexandra Hospital,,,,
+ED073,1075610,Sacred Heart Community Health Centre,Mclennan,55.710475,-116.91421799999999,ODHF v1.1,245,Sacred Heart Community Health Centre,Sacred Heart Community Health Centre|Sacred Heart Community Health Centre (McLennan),,,,
+ED074,1075674,Seton - Jasper Healthcare Centre,Jasper,52.876107,-118.084299,ODHF v1.1,165,Jasper (Seton) Healthcare Centre,,,,,ODHF name: Jasper (Seton) Healthcare Centre.
+ED075,1075678,Slave Lake Healthcare Centre,Slave Lake,55.284356,-114.76073899999999,ODHF v1.1,255,Slave Lake Healthcare Centre,,,,,
+ED076,1093553,South Health Campus,Calgary,50.8820756,-113.95114369999999,ODHF v1.1,262,South Health Campus,,,,,
+ED077,1075702,St. Joseph's General Hospital,Vegreville,53.493974,-112.033805,ODHF v1.1,265,St. Joseph's General Hospital - Vegreville,,,,,ODHF name: St. Joseph's General Hospital - Vegreville.
+ED078,1075703,St. Mary's Hospital,Camrose,53.0142926,-112.83054009999998,ODHF v1.1,267,St. Mary's Camrose,,,,,ODHF name: St. Mary's Camrose.
+ED079,1075518,St. Theresa General Hospital,Fort Vermilion,58.3858843,-116.01220670000001,ODHF v1.1,271,St. Theresa General Hospital,St. Theresa General Hospital,,,,
+ED080,1075680,St. Therese - St. Paul Healthcare Centre,St Paul,53.9888438,-111.2904497,ODHF v1.1,270,St. Paul Healthcare Centre,St. Therese - St. Paul Healthcare Centre|St. Therese - St. Paul Healthcare Centre (St Paul)|St. Therese - St. Paul Healthcare Centre (St. Paul),,,,ODHF name: St. Paul Healthcare Centre.
+ED081,1116569,Stettler Hospital and Care Centre,Stettler,52.323974,-112.72346,ODHF v1.1,273,Stettler Hospital & Care Centre,Stettler Hospital & Care Centre|Stettler Hospital and Care Centre,,,,
+ED082,7003078,Stollery Children's Hospital,Edmonton,53.5206343,-113.524527,ODHF v1.1,309,University of Alberta Hospital and Stollery Children's Hospital,,,,,ODHF name: University of Alberta Hospital and Stollery Children's Hospital. Shares ODHF 309 site with University of Alberta Hospital (ED091).
+ED083,1101591,Strathcona Community Hospital,Sherwood Park,53.5682671,-113.2763995,"manual: Google Maps lookup of AHS street address, 2026-12-11",276,Strathcona Community Hospital,,,,,ODHF name: Strathcona Community Hospital. ODHF 276 is this facility but has no coordinates.
+ED084,1075662,Strathmore District Health Services,Strathmore,51.060882,-113.386513,ODHF v1.1,277,Strathmore District Health Services,,,,,
+ED085,1006878,Sturgeon Community Hospital,St Albert,53.65524,-113.62571100000001,ODHF v1.1,278,Sturgeon Community Hospital,Sturgeon Community Hospital,,,,
+ED086,1075681,Swan Hills Healthcare Centre,Swan Hills,54.7274797,-115.403079,ODHF v1.1,283,Swan Hills Healthcare Centre,Swan Hills Healthcare Centre,,,,
+ED087,1075594,Taber Health Centre,Taber,49.7850125,-112.1651375,ODHF v1.1,285,Taber Health Centre,,,,,
+ED088,1075705,Three Hills Health Centre,Three Hills,51.7078018,-113.25108590000002,ODHF v1.1,299,Three Hills Health Centre,,,,,
+ED089,1075706,Tofield Health Centre,Tofield,53.372657200000006,-112.6510992,ODHF v1.1,300,Tofield Health Centre,Tofield Health Centre|Tofield Healthcare Centre,,,,
+ED090,1075707,Two Hills Health Centre,Two Hills,53.7132007,-111.731815,ODHF v1.1,307,Two Hills Health Centre,Two Hills Health Centre,,,,
+ED091,1005220,University of Alberta Hospital,Edmonton,53.5206343,-113.524527,ODHF v1.1,309,University of Alberta Hospital and Stollery Children's Hospital,,,,,ODHF name: University of Alberta Hospital and Stollery Children's Hospital. Shares ODHF 309 site with Stollery (ED082).
+ED092,1075611,Valleyview Health Centre,Valleyview,55.066646999999996,-117.273404,ODHF v1.1,310,Valleyview Health Centre,Valleyview Health Centre,,,,
+ED093,1075708,Vermilion Health Centre,Vermilion,53.3547731,-110.87307890000001,ODHF v1.1,313,Vermilion Health Centre,Vermilion Health Centre,,,,
+ED094,1075709,Viking Health Centre,Viking,53.099662699999996,-111.7764446,ODHF v1.1,314,Viking Health Centre,,,,,
+ED095,1075663,Vulcan Community Health Centre,Vulcan,50.396101200000004,-113.2588,ODHF v1.1,316,Vulcan Community Health Centre,,,,,
+ED096,1075682,Wabasca / Desmarais Health Care Centre,Wabasca,55.94296429999999,-113.80185729999998,ODHF v1.1,317,Wabasca/Desmarais Healthcare Centre,Wabasca / Desmarais Healthcare Centre|Wabasca-Desmarais Healthcare Centre|Wabasca/Desmarais Healthcare Centre,,,,"ODHF name: Wabasca/Desmarais Healthcare Centre. ODHF lists it as Ambulatory health care services, not Hospitals."
+ED097,1075710,Wainwright Health Centre,Wainwright,52.840949,-110.865862,ODHF v1.1,318,Wainwright Health Centre,,,,,
+ED098,1017908,WestView Hospital and Continuing Care Centre,Stony Plain,53.537465000000005,-113.97713300000001,ODHF v1.1,322,Westview Health Centre,,,,,ODHF name: Westview Health Centre.
+ED099,1102706,Westlock Healthcare Centre,Westlock,54.146530000000006,-113.85325900000001,ODHF v1.1,320,Westlock Healthcare Centre (h),Westlock Healthcare Centre|Westlock Healthcare Centre (Rural Primary Stroke Centre),,,,ODHF name: Westlock Healthcare Centre (h).
+ED100,1075711,Wetaskiwin Hospital and Care Centre,Wetaskiwin,52.986764,-113.367947,ODHF v1.1,324,Wetaskiwin Hospital & Care Centre,,,,,
+ED101,1075684,Whitecourt Healthcare Centre,Whitecourt,54.131598,-115.674435,ODHF v1.1,325,Whitecourt Healthcare Centre,,,,,
+ED102,1075675,William J. Cadzow - Lac La Biche Healthcare Centre,Lac La Biche,54.764751000000004,-111.96449399999999,ODHF v1.1,173,LAC LA BICHE HEALTHCARE CENTRE,W.J. Cadzow Healthcare Centre|William J. Cadzow - Lac La Biche Healthcare Centre,,,,ODHF name: LAC LA BICHE HEALTHCARE CENTRE.

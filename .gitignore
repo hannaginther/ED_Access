@@ -20,8 +20,16 @@ results/
 BMEN642_Project_Tracker*.xlsx
 provenance/downloads_v0_absolute.csv
 
-# Local tool configuration (not part of the project)
-CLAUDE.md
-.claude/
-AGENTS.md
-.codex/
+# Paper writing notes (local only)
+docs/paper_notes.md
+
+# Course handouts, assignments and graded feedback (local only: contains grades and student ID)
+docs/course material/
+
+# Planning, drafts and reference files (local only)
+docs/final_project_plan.md
+docs/report/
+output/
+docs/2021 Census*/
+docs/RNF Reference Docs/
+scripts/explore.ipynb

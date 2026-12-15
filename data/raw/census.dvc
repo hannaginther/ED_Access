@@ -1,6 +1,6 @@
 outs:
-- md5: b1c9392ace1fe48496419aaf1d40ae63.dir
-  size: 298768692
-  nfiles: 1
+- md5: 5d17574f6f8bd233dc8f95b5b50f99b4.dir
+  size: 299239382
+  nfiles: 3
   hash: md5
   path: census
