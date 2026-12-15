@@ -11,3 +11,9 @@ prov==3.2.3              # provenance records
 dvc==3.67.1              # data version control
 pytest==9.2.0            # tests
 pyvalhalla==3.9.3       # independent offline routing with the dated OSM extracts
+numpy==2.5.4           # final event and route calculations
+pyproj==3.8.0          # geodesic candidate ranking
+pyogrio==0.13.0        # road file access
+shapely==2.2.0         # position along each snapped segment
+matplotlib==3.11.2     # final figures and fonts
+reportlab==4.4.9       # report only
