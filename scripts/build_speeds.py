@@ -1,7 +1,8 @@
 """Give every RNF road class a travel speed, measured from the TomTom July 2026 reports.
 
 How (A4 U2: one speed per road class, informed by TomTom observations):
-  1. read the 18 TomTom area reports (AB1-AB18); keep segments with a positive harmonic
+  1. read the 19 TomTom area reports (AB1-AB18, A19); count a segment once if two areas
+     overlap; keep segments with a positive harmonic
      speed, travel time and sample size (same rule as the Consort pilot in A4)
   2. match each TomTom segment to the nearest RNF road at the segment's midpoint;
      only matches within MATCH_M metres count (match rates at 10 / 20 / 40 m are reported
@@ -17,9 +18,9 @@ Checks printed in the summary:
   - the Consort pilot numbers in A4 (2,211 segments, median 64.3, IQR 52.2-75.3) are
     reproduced from the pilot report, and compared with the class-22 distribution
 
-The pilot report is used for that check only; speeds come from the 18 area reports.
+The pilot report is used for that check only; speeds come from the 19 area reports.
 
-    Reads:   data/raw/traffic/tomtom_alberta_2026-07/*_AB*.json     18 area reports
+    Reads:   data/raw/traffic/tomtom_alberta_2026-07/*_A*.json      19 area reports
              data/raw/traffic/tomtom_consort_pilot/*.json            Consort pilot (check only)
              data/interim/network/edges.gpkg                         RNF road segments
     Writes:  data/interim/network/class_speeds.csv     one row per (class, rank) in the
@@ -47,7 +48,7 @@ import report as r
 import step_figures as fig
 
 
-AREA_REPORTS = sorted(Path("data/raw/traffic/tomtom_alberta_2026-07").glob("*_AB*.json"))
+AREA_REPORTS = sorted(Path("data/raw/traffic/tomtom_alberta_2026-07").glob("*_results_A*.json"))
 PILOT_REPORT = next(Path("data/raw/traffic/tomtom_consort_pilot").glob("*.json"))
 EDGES_GPKG = "data/interim/network/edges.gpkg"
 SPEEDS_CSV = Path("data/interim/network/class_speeds.csv")
@@ -210,7 +211,7 @@ def report(segments, kept, matched, speeds, by_class, by_rank, by_class_rank, fr
     r.title("build_speeds", "one travel speed per RNF road class from TomTom July 2026")
 
     r.section("Inputs")
-    r.line("area reports", len(AREA_REPORTS), "AB1-AB18")
+    r.line("area reports", len(AREA_REPORTS), "AB1-AB18 and A19")
     r.line("period", f"{period['from']} to {period['to']}", "all days, all hours")
     r.line("TomTom map", maps)
     r.line("segments", len(segments), f"{segments['distance_m'].sum() / 1000:,.0f} km")
@@ -248,7 +249,7 @@ def report(segments, kept, matched, speeds, by_class, by_rank, by_class_rank, fr
     r.line("pilot segments matched, by RNF class (km)")
     r.table(pilot_classes.rename("km").reset_index())
     c22 = by_class.set_index("rnf_class").loc[22]
-    r.line("class 22, all 18 areas", f"{c22['median']:.1f}",
+    r.line("class 22, all areas", f"{c22['median']:.1f}",
            f"p25 {c22['p25']:.1f}, p75 {c22['p75']:.1f}, {c22['km']:,.0f} km")
 
     print(f"\nWrote {SPEEDS_CSV}  ({len(speeds)} class-rank pairs)")
@@ -256,14 +257,18 @@ def report(segments, kept, matched, speeds, by_class, by_rank, by_class_rank, fr
           "match_rates.csv")
 
 
-def show_steps(points, rates, speeds, by_class):
+def show_steps(points, edges, rates, speeds, by_class):
     """Quick-look figures: the TomTom speeds, the match to RNF, and speed by road class."""
     at = points.geometry.to_crs("EPSG:4326")
+    main_roads = edges[edges["rnf_class"].isin([10, 12, 21, 22])]
     fig.map_figure("build_speeds", "01_tomtom_speeds", "TomTom speeds matched to the road network",
                    layers=[{"df": pd.DataFrame({"latitude": at.y, "longitude": at.x}),
                             "values": points["hvg_speed"], "values_label": "Speed (km/h)",
                             "size": 1.5}],
-                   note="One point per road segment, July 2026. Gaps are outside the 18 areas.")
+                   roads=[(main_roads.geometry.values, "#c4c4c4", 0.35,
+                           "Highways and rural roads with no TomTom measurement")],
+                   note="One blue point per measured segment, July 2026. For routing, every road "
+                        "uses the median speed of its class.")
     fig.bars("build_speeds", "02_match_distance", [f"within {d} m" for d in rates["within_m"]],
              rates["share_of_km"] * 100, "TomTom road length matched to a network road",
              f"Share of kilometres (%). {MATCH_M} m is the distance used.", fmt="{:.1f}%",
@@ -288,6 +293,9 @@ def main():
         parts.append(segments)
         print(f"  read {segments['report'].iat[0]}: {len(segments):,} segments")
     segments = pd.concat(parts, ignore_index=True)
+    repeated = segments.duplicated("segment_id")
+    segments = segments[~repeated].reset_index(drop=True)
+    r.step(f"{int(repeated.sum()):,} segments were in two overlapping areas and are counted once")
     kept = segments[valid(segments)]
 
     r.step(f"{len(kept):,} of {len(segments):,} segments have a usable speed. "
@@ -328,7 +336,7 @@ def main():
     rates.to_csv(RESULTS_DIR / "match_rates.csv", index=False)
 
     r.step("Drawing the quick-look figures")
-    show_steps(matched, rates, speeds, by_class)
+    show_steps(matched, edges, rates, speeds, by_class)
     report(segments, kept, matched, speeds, by_class, by_rank, by_class_rank, frc_table,
            rates, names, a4, pilot_classes, period, ", ".join(sorted(maps)))
 
