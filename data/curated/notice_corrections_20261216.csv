@@ -1,0 +1,3 @@
+notice_id,source_sha256,field,original,replacement,justification
+Nd69c49777c,1f5e67655c858fffe1ff5458e357b79bb97f30a8af51c7183e91d89de37331c1,start_date_raw,Septmber,September,Unique month in September schedule. Retain raw source.
+N5d8de3ef66,b08536ec26bd70c16c9a5f428f414e3a9ae55d33a30aa365e6fe0e682d8b3c70,reduction,Septembre,September,Unique month in September schedule. Retain raw source.
